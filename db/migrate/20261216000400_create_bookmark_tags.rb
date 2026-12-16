@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CreateBookmarkTags < ActiveRecord::Migration[8.1]
   def change
     create_table :bookmark_tags do |t|

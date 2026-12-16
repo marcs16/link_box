@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class BookmarkSerializer
   def initialize(bookmark)
     @bookmark = bookmark

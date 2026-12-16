@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class Bookmark < ApplicationRecord
   belongs_to :folder, optional: true
   has_many :bookmark_tags, dependent: :destroy
@@ -9,6 +11,6 @@ class Bookmark < ApplicationRecord
   scope :recent, -> { order(created_at: :desc) }
   scope :search, lambda { |query|
     sanitized = sanitize_sql_like(query.to_s.strip)
-    where("title ILIKE :query OR description ILIKE :query OR url ILIKE :query", query: "%#{sanitized}%")
+    where('title ILIKE :query OR description ILIKE :query OR url ILIKE :query', query: "%#{sanitized}%")
   }
 end

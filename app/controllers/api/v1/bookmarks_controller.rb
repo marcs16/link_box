@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Api
   module V1
     class BookmarksController < ApplicationController
@@ -50,11 +52,11 @@ module Api
       private
 
       def bookmark
-        @bookmark ||= Bookmark.includes(:folder, :tags).find(params[:id])
+        @bookmark ||= Bookmark.includes(:folder, :tags).find(params.expect(:id))
       end
 
       def bookmark_params
-        params.require(:bookmark).permit(:title, :url, :description, :folder_id, :favorite, :archived, tag_ids: [])
+        params.expect(bookmark: [:title, :url, :description, :folder_id, :favorite, :archived, { tag_ids: [] }])
       end
 
       def assign_tags(record)
@@ -66,7 +68,6 @@ module Api
       def page_size
         params.fetch(:per_page, 20).to_i.clamp(1, 100)
       end
-
     end
   end
 end

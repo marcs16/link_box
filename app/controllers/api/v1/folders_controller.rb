@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Api
   module V1
     class FoldersController < ApplicationController
@@ -23,11 +25,11 @@ module Api
       private
 
       def folder
-        @folder ||= Folder.find(params[:id])
+        @folder ||= Folder.find(params.expect(:id))
       end
 
       def folder_params
-        params.require(:folder).permit(:name)
+        params.expect(folder: [:name])
       end
     end
   end

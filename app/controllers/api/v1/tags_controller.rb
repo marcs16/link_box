@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Api
   module V1
     class TagsController < ApplicationController
@@ -23,11 +25,11 @@ module Api
       private
 
       def tag
-        @tag ||= Tag.find(params[:id])
+        @tag ||= Tag.find(params.expect(:id))
       end
 
       def tag_params
-        params.require(:tag).permit(:name)
+        params.expect(tag: [:name])
       end
     end
   end

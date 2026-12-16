@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CreateTags < ActiveRecord::Migration[8.1]
   def change
     create_table :tags do |t|
@@ -5,6 +7,6 @@ class CreateTags < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :tags, "LOWER(name)", unique: true, name: "index_tags_on_lower_name"
+    add_index :tags, 'LOWER(name)', unique: true, name: 'index_tags_on_lower_name'
   end
 end
