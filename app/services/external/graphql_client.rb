@@ -14,50 +14,72 @@ module External
     end
 
     def execute(query:, variables: {})
-      response = HTTParty.post(
-        endpoint,
-        headers: headers,
-        body: JSON.generate(query:, variables:),
-        open_timeout:,
-        read_timeout:
-      )
+      response = perform_request(query, variables)
+      validate_http_response!(response)
 
-      unless response.code.between?(200, 299)
-        raise ExternalServiceError.new(
-          'External GraphQL request failed',
-          code: 'external_http_error',
-          details: { status: response.code }
-        )
-      end
-
-      payload = JSON.parse(response.body)
-
-      if payload['errors'].present?
-        raise ExternalServiceError.new(
-          'External GraphQL response contains errors',
-          code: 'external_graphql_error',
-          details: payload['errors']
-        )
-      end
+      payload = parse_response(response)
+      validate_graphql_response!(payload)
 
       payload.fetch('data')
     rescue JSON::ParserError => e
-      raise ExternalServiceError.new(
-        'External service returned invalid JSON',
-        code: 'invalid_external_response',
-        details: e.message
-      )
+      raise invalid_response_error(e)
     rescue Timeout::Error, SocketError, Errno::ECONNREFUSED => e
-      raise ExternalServiceError.new(
-        'External service is unavailable',
-        code: 'external_service_unavailable',
-        details: e.class.name
-      )
+      raise unavailable_error(e)
     end
 
     private
 
     attr_reader :endpoint, :open_timeout, :read_timeout
+
+    def perform_request(query, variables)
+      HTTParty.post(
+        endpoint,
+        headers:,
+        body: JSON.generate(query:, variables:),
+        open_timeout:,
+        read_timeout:
+      )
+    end
+
+    def validate_http_response!(response)
+      return if response.code.between?(200, 299)
+
+      raise ExternalServiceError.new(
+        'External GraphQL request failed',
+        code: 'external_http_error',
+        details: { status: response.code }
+      )
+    end
+
+    def parse_response(response)
+      JSON.parse(response.body)
+    end
+
+    def validate_graphql_response!(payload)
+      return if payload['errors'].blank?
+
+      raise ExternalServiceError.new(
+        'External GraphQL response contains errors',
+        code: 'external_graphql_error',
+        details: payload['errors']
+      )
+    end
+
+    def invalid_response_error(error)
+      ExternalServiceError.new(
+        'External service returned invalid JSON',
+        code: 'invalid_external_response',
+        details: error.message
+      )
+    end
+
+    def unavailable_error(error)
+      ExternalServiceError.new(
+        'External service is unavailable',
+        code: 'external_service_unavailable',
+        details: error.class.name
+      )
+    end
 
     def headers
       {
