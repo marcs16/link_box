@@ -5,6 +5,7 @@ source 'https://rubygems.org'
 ruby '3.4.13'
 
 gem 'csv', '~> 3.3'
+gem 'httparty', '~> 0.25.1'
 gem 'pagy', '~> 43.8'
 gem 'pg', '~> 1.6'
 gem 'puma', '~> 6.6'
