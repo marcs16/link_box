@@ -1,20 +1,26 @@
-# Bookmarks Manager API
+# Link Box
 
-A Rails API for organizing technical bookmarks using folders and tags. The project is intentionally designed to work with synthetic or public non-personal data and does not require user accounts, OAuth tokens, payment data, or third-party personal information.
+Link Box is a Rails API for saving, organizing, tagging, searching, and moving useful links through a structured collection.
 
-## Current capabilities
+## Features
 
-- Versioned REST API (`/api/v1`)
-- Bookmark CRUD
-- Folder and tag management
-- Search across title, description, and URL
+- Versioned REST API under `/api/v1`
+- Bookmark, folder, and tag management
+- Search across titles, descriptions, and URLs
 - Filters by folder, tag, favorite, and archived status
 - Paginated collection responses
-- Database constraints and indexes
-- Consistent JSON error responses
-- API rate limiting
-- RSpec request/model coverage
-- GitHub Actions CI with PostgreSQL, RSpec, RuboCop, and Brakeman
+- Transactional bulk bookmark updates
+- Idempotency keys for retry-safe bulk operations
+- Asynchronous JSON and CSV exports with status tracking
+- Conditional GET support for bookmark details
+- GraphQL integration with the public Rick and Morty API
+- Cached external GraphQL searches
+- Import fictional public resources as bookmarks
+- Consistent API error responses
+- Request rate limiting
+- PostgreSQL constraints and indexes
+- RSpec coverage
+- RuboCop and Brakeman checks in CI
 - MIT License
 
 ## Stack
@@ -22,6 +28,7 @@ A Rails API for organizing technical bookmarks using folders and tags. The proje
 - Ruby 3.4.13
 - Rails 8.1.4.1 in API-only mode
 - PostgreSQL
+- Active Job
 - RSpec
 - FactoryBot
 - Shoulda Matchers
@@ -39,28 +46,20 @@ bin/rails db:prepare
 bin/rails server
 ```
 
-## Endpoints
+## API
+
+### Bookmarks
 
 ```text
-GET    /up
 GET    /api/v1/bookmarks
 POST   /api/v1/bookmarks
 GET    /api/v1/bookmarks/:id
 PATCH  /api/v1/bookmarks/:id
 DELETE /api/v1/bookmarks/:id
-
-GET    /api/v1/folders
-POST   /api/v1/folders
-PATCH  /api/v1/folders/:id
-DELETE /api/v1/folders/:id
-
-GET    /api/v1/tags
-POST   /api/v1/tags
-PATCH  /api/v1/tags/:id
-DELETE /api/v1/tags/:id
+PATCH  /api/v1/bookmarks/bulk_update
 ```
 
-### Bookmark filters
+Collection filters:
 
 ```text
 ?q=rails
@@ -72,26 +71,128 @@ DELETE /api/v1/tags/:id
 ?per_page=20
 ```
 
-## Privacy and data scope
+Bulk updates require an `Idempotency-Key` header so the same request can be retried safely.
 
-This repository is designed to operate without personal or regulated data. Examples, factories, tests, and future integrations should use synthetic data or public fictional/reference datasets only.
+Example:
 
-## Planned work
+```json
+{
+  "bulk_update": {
+    "ids": [1, 2, 3],
+    "attributes": {
+      "favorite": true
+    }
+  }
+}
+```
 
-The following features are intentionally left as meaningful follow-up work:
+### Folders
 
-- GraphQL integration with the public Rick and Morty API through a dedicated Faraday client
-- REST-to-GraphQL adapter endpoint for fictional characters and episodes
-- Import selected public fictional resources as bookmarks
-- Redis caching for external GraphQL responses
-- Sidekiq jobs for JSON/CSV export and bulk imports
-- idempotent bulk bookmark operations
-- conditional requests / ETag support
-- OpenAPI documentation
-- service-level observability and structured logs
-- expanded request/service/job test coverage
+```text
+GET    /api/v1/folders
+POST   /api/v1/folders
+PATCH  /api/v1/folders/:id
+DELETE /api/v1/folders/:id
+```
 
-The public Rick and Morty GraphQL endpoint requires no authentication and contains fictional character, location, and episode data.
+### Tags
+
+```text
+GET    /api/v1/tags
+POST   /api/v1/tags
+PATCH  /api/v1/tags/:id
+DELETE /api/v1/tags/:id
+```
+
+### Exports
+
+```text
+POST /api/v1/exports
+GET  /api/v1/exports/:id
+```
+
+Exports are processed through Active Job and move through:
+
+```text
+pending -> processing -> completed
+                         \
+                          failed
+```
+
+Supported formats:
+
+```text
+json
+csv
+```
+
+Existing bookmark filters can be supplied to an export request.
+
+### External discovery
+
+Link Box can search a public fictional dataset through the Rick and Morty GraphQL API.
+
+```text
+GET  /api/v1/external/characters?name=Rick&page=1
+POST /api/v1/external/characters/:id/import
+```
+
+The integration is isolated behind:
+
+```text
+External::GraphqlClient
+RickAndMorty::Client
+RickAndMorty::CharacterImporter
+```
+
+External requests have explicit connection/read timeouts, normalize upstream errors, and cache repeated searches.
+
+## Structure
+
+The application keeps HTTP, querying, integration, and workflow concerns separated.
+
+```text
+app/
+  controllers/
+    api/v1/
+  errors/
+  jobs/
+  models/
+  queries/
+    bookmarks_query.rb
+  serializers/
+  services/
+    bookmarks/
+    external/
+    rick_and_morty/
+```
+
+## Testing
+
+Run the full suite:
+
+```bash
+bundle exec rspec
+```
+
+The suite covers model behavior, REST requests, bulk idempotency, exports, GraphQL integration, caching, and fictional resource imports.
+
+## Quality checks
+
+```bash
+bundle exec rubocop
+bundle exec brakeman --no-pager
+```
+
+GitHub Actions runs database preparation, RSpec, RuboCop, and Brakeman for pushes and pull requests.
+
+## Data scope
+
+Link Box does not require user accounts, OAuth credentials, payments, or third-party personal data. The external integration uses a public fictional dataset and does not require an API key.
+
+## Next steps
+
+Planned additions include moving background processing to Sidekiq/Redis, durable distributed caching, OpenAPI documentation, batch imports, and richer operational metrics.
 
 ## License
 

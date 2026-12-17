@@ -5,9 +5,23 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resources :bookmarks
+      resources :bookmarks do
+        collection do
+          patch :bulk_update
+        end
+      end
+
       resources :folders, except: :show
       resources :tags, except: :show
+      resources :exports, only: %i[create show]
+
+      namespace :external do
+        resources :characters, only: :index do
+          member do
+            post :import
+          end
+        end
+      end
     end
   end
 end

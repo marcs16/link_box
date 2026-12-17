@@ -10,9 +10,33 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_000400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_000100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "bulk_operations", force: :cascade do |t|
+    t.string "idempotency_key", null: false
+    t.string "operation_type", null: false
+    t.string "status", default: "pending", null: false
+    t.jsonb "request_payload", default: {}, null: false
+    t.jsonb "result_payload", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["idempotency_key"], name: "index_bulk_operations_on_idempotency_key", unique: true
+    t.index ["status"], name: "index_bulk_operations_on_status"
+  end
+
+  create_table "exports", force: :cascade do |t|
+    t.string "format", null: false
+    t.string "status", default: "pending", null: false
+    t.jsonb "filters", default: {}, null: false
+    t.text "content"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_exports_on_created_at"
+    t.index ["status"], name: "index_exports_on_status"
+  end
 
   create_table "bookmark_tags", force: :cascade do |t|
     t.bigint "bookmark_id", null: false

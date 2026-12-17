@@ -8,6 +8,7 @@ gem 'pagy', '~> 43.8'
 gem 'pg', '~> 1.6'
 gem 'puma', '~> 6.6'
 gem 'rack-attack', '~> 6.8'
+gem 'csv', '~> 3.3'
 gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
 
 group :development, :test do
