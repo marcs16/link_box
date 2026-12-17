@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module RickAndMorty
   class CharacterImporter
     def initialize(client: Client.new)
@@ -8,8 +10,8 @@ module RickAndMorty
       character = client.character(id)
 
       Bookmark.create!(
-        title: character.fetch("name"),
-        url: "https://rickandmortyapi.com/api/character/#{character.fetch("id")}",
+        title: character.fetch('name'),
+        url: "https://rickandmortyapi.com/api/character/#{character.fetch('id')}",
         description: description_for(character),
         folder_id:
       )
@@ -21,10 +23,10 @@ module RickAndMorty
 
     def description_for(character)
       [
-        "Status: #{character["status"]}",
-        "Species: #{character["species"]}",
-        "Origin: #{character.dig("origin", "name")}"
-      ].join(" | ")
+        "Status: #{character['status']}",
+        "Species: #{character['species']}",
+        "Origin: #{character.dig('origin', 'name')}"
+      ].join(' | ')
     end
   end
 end

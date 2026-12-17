@@ -22,7 +22,7 @@ class ApplicationController < ActionController::API
         message: 'Validation failed',
         details: exception.record.errors.to_hash
       }
-    }, status: :unprocessable_entity
+    }, status: :unprocessable_content
   end
 
   def render_bad_request(exception)

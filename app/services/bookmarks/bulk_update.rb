@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Bookmarks
   class BulkUpdate
     ALLOWED_ATTRIBUTES = %w[favorite archived folder_id].freeze
@@ -12,17 +14,17 @@ module Bookmarks
       validate_request!
 
       operation = find_or_create_operation
-      return operation if operation.status == "completed"
+      return operation if operation.status == 'completed'
 
       records = Bookmark.where(id: ids).to_a
       missing_ids = ids - records.map(&:id)
-      raise ActiveRecord::RecordNotFound, "Bookmarks not found: #{missing_ids.join(", ")}" if missing_ids.any?
+      raise ActiveRecord::RecordNotFound, "Bookmarks not found: #{missing_ids.join(', ')}" if missing_ids.any?
 
       Bookmark.transaction do
         records.each { |bookmark| bookmark.update!(attributes) }
 
         operation.update!(
-          status: "completed",
+          status: 'completed',
           result_payload: {
             updated_count: records.size,
             bookmark_ids: records.map(&:id)
@@ -32,7 +34,7 @@ module Bookmarks
 
       operation
     rescue StandardError => e
-      operation&.update(status: "failed", result_payload: { error: e.message }) unless operation&.status == "completed"
+      operation&.update(status: 'failed', result_payload: { error: e.message }) unless operation&.status == 'completed'
       raise
     end
 
@@ -41,9 +43,9 @@ module Bookmarks
     attr_reader :ids, :attributes, :idempotency_key
 
     def validate_request!
-      raise ArgumentError, "Idempotency-Key header is required" if idempotency_key.blank?
-      raise ArgumentError, "At least one bookmark id is required" if ids.empty?
-      raise ArgumentError, "No supported attributes were provided" if attributes.empty?
+      raise ArgumentError, 'Idempotency-Key header is required' if idempotency_key.blank?
+      raise ArgumentError, 'At least one bookmark id is required' if ids.empty?
+      raise ArgumentError, 'No supported attributes were provided' if attributes.empty?
     end
 
     def find_or_create_operation
@@ -52,7 +54,7 @@ module Bookmarks
       existing = BulkOperation.find_by(idempotency_key:)
       if existing
         if existing.request_payload != payload
-          raise IdempotencyConflictError, "Idempotency key was already used with a different request"
+          raise IdempotencyConflictError, 'Idempotency key was already used with a different request'
         end
 
         return existing
@@ -60,7 +62,7 @@ module Bookmarks
 
       BulkOperation.create!(
         idempotency_key:,
-        operation_type: "bookmark_bulk_update",
+        operation_type: 'bookmark_bulk_update',
         request_payload: payload
       )
     rescue ActiveRecord::RecordNotUnique

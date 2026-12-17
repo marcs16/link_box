@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class BulkOperation < ApplicationRecord
   STATUSES = %w[pending completed failed].freeze
 

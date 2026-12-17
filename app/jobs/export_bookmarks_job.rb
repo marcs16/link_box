@@ -1,25 +1,27 @@
-require "csv"
+# frozen_string_literal: true
+
+require 'csv'
 
 class ExportBookmarksJob < ApplicationJob
   queue_as :default
 
   def perform(export_id)
     export = Export.find(export_id)
-    export.update!(status: "processing")
+    export.update!(status: 'processing')
 
     bookmarks = BookmarksQuery.new(Bookmark.all, export.filters.symbolize_keys).call
 
     content =
       case export.format
-      when "json"
+      when 'json'
         JSON.pretty_generate(bookmarks.map { |bookmark| BookmarkSerializer.new(bookmark).as_json })
-      when "csv"
+      when 'csv'
         generate_csv(bookmarks)
       end
 
-    export.update!(status: "completed", content:)
+    export.update!(status: 'completed', content:)
   rescue StandardError => e
-    export&.update(status: "failed", error_message: e.message)
+    export&.update(status: 'failed', error_message: e.message)
     raise
   end
 
@@ -38,7 +40,7 @@ class ExportBookmarksJob < ApplicationJob
           bookmark.favorite,
           bookmark.archived,
           bookmark.folder&.name,
-          bookmark.tags.map(&:name).join("|")
+          bookmark.tags.map(&:name).join('|')
         ]
       end
     end

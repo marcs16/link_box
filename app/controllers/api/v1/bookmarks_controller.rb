@@ -65,17 +65,17 @@ module Api
       private
 
       def bookmark
-        @bookmark ||= Bookmark.includes(:folder, :tags).find(params[:id])
+        @bookmark ||= Bookmark.includes(:folder, :tags).find(params.expect(:id))
       end
 
       def bookmark_params
-        params.require(:bookmark).permit(
-          :title, :url, :description, :folder_id, :favorite, :archived, tag_ids: []
+        params.expect(
+          bookmark: [:title, :url, :description, :folder_id, :favorite, :archived, { tag_ids: [] }]
         )
       end
 
       def bulk_update_params
-        params.require(:bulk_update).permit(ids: [], attributes: %i[favorite archived folder_id])
+        params.expect(bulk_update: [{ ids: [], attributes: %i[favorite archived folder_id] }])
       end
 
       def assign_tags(record)

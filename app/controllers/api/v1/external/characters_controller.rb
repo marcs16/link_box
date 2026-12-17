@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Api
   module V1
     module External
@@ -6,8 +8,8 @@ module Api
           result = client.characters(name: params[:name], page: params.fetch(:page, 1))
 
           render json: {
-            data: result.fetch("results"),
-            meta: result.fetch("info")
+            data: result.fetch('results'),
+            meta: result.fetch('info')
           }
         end
 
