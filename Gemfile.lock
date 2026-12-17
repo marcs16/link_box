@@ -97,6 +97,10 @@ GEM
       railties (>= 6.1.0)
     globalid (1.5.0)
       activesupport (>= 6.1)
+    httparty (0.25.1)
+      csv
+      mini_mime (>= 1.0.0)
+      multi_xml (>= 0.5.2)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     io-console (0.9.6)
@@ -123,6 +127,7 @@ GEM
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
+    multi_xml (0.9.1)
     net-imap (0.6.9)
       date
       net-protocol
@@ -308,6 +313,7 @@ DEPENDENCIES
   brakeman (~> 8.0)
   csv (~> 3.3)
   factory_bot_rails (~> 6.5)
+  httparty (~> 0.25.1)
   pagy (~> 43.8)
   pg (~> 1.6)
   puma (~> 6.6)

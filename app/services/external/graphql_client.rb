@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'net/http'
+require 'httparty'
 
 module External
   class GraphqlClient
@@ -8,19 +8,25 @@ module External
     DEFAULT_READ_TIMEOUT = 5
 
     def initialize(endpoint:, open_timeout: DEFAULT_OPEN_TIMEOUT, read_timeout: DEFAULT_READ_TIMEOUT)
-      @endpoint = URI(endpoint)
+      @endpoint = endpoint
       @open_timeout = open_timeout
       @read_timeout = read_timeout
     end
 
     def execute(query:, variables: {})
-      response = http.request(build_request(query, variables))
+      response = HTTParty.post(
+        endpoint,
+        headers: headers,
+        body: JSON.generate(query:, variables:),
+        open_timeout:,
+        read_timeout:
+      )
 
-      unless response.is_a?(Net::HTTPSuccess)
+      unless response.code.between?(200, 299)
         raise ExternalServiceError.new(
           'External GraphQL request failed',
           code: 'external_http_error',
-          details: { status: response.code.to_i }
+          details: { status: response.code }
         )
       end
 
@@ -53,20 +59,11 @@ module External
 
     attr_reader :endpoint, :open_timeout, :read_timeout
 
-    def http
-      Net::HTTP.new(endpoint.host, endpoint.port).tap do |client|
-        client.use_ssl = endpoint.scheme == 'https'
-        client.open_timeout = open_timeout
-        client.read_timeout = read_timeout
-      end
-    end
-
-    def build_request(query, variables)
-      Net::HTTP::Post.new(endpoint).tap do |request|
-        request['Content-Type'] = 'application/json'
-        request['Accept'] = 'application/json'
-        request.body = JSON.generate(query:, variables:)
-      end
+    def headers
+      {
+        'Content-Type' => 'application/json',
+        'Accept' => 'application/json'
+      }
     end
   end
 end
