@@ -190,9 +190,23 @@ GitHub Actions runs database preparation, RSpec, RuboCop, and Brakeman for pushe
 
 Link Box does not require user accounts, OAuth credentials, payments, or third-party personal data. The external integration uses a public fictional dataset and does not require an API key.
 
-## Next steps
+## Roadmap
 
-Planned additions include moving background processing to Sidekiq/Redis, durable distributed caching, OpenAPI documentation, batch imports, and richer operational metrics.
+The current API covers the core bookmark workflows, bulk updates, exports, caching, and external GraphQL discovery. The next iterations focus on operational depth and larger data workflows:
+
+- move background processing from the async adapter to Sidekiq backed by Redis
+- use Redis for shared application and external API caching
+- add JSON and CSV batch imports with validation reports
+- make imports retry-safe and idempotent
+- add retry/backoff behavior for transient GraphQL failures
+- add a circuit breaker around the external API
+- document the public API with OpenAPI
+- add structured request and job logging with correlation IDs
+- expose operational metrics for imports, exports, cache hits, and external requests
+- add scheduled cleanup for completed exports
+- support bulk tagging and moving bookmarks between folders
+- add advanced sorting and multi-tag filtering
+- add audit history for bookmark changes
 
 ## License
 
