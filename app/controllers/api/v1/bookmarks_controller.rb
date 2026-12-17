@@ -4,13 +4,7 @@ module Api
   module V1
     class BookmarksController < ApplicationController
       def index
-        scope = Bookmark.includes(:folder, :tags).recent
-        scope = scope.search(params[:q]) if params[:q].present?
-        scope = scope.where(folder_id: params[:folder_id]) if params[:folder_id].present?
-        scope = scope.where(favorite: ActiveModel::Type::Boolean.new.cast(params[:favorite])) if params.key?(:favorite)
-        scope = scope.where(archived: ActiveModel::Type::Boolean.new.cast(params[:archived])) if params.key?(:archived)
-        scope = scope.joins(:tags).where(tags: { name: params[:tag] }).distinct if params[:tag].present?
-
+        scope = BookmarksQuery.new(Bookmark.all, params).call
         pagy, bookmarks = pagy(:offset, scope, limit: page_size)
 
         render json: {
@@ -26,6 +20,9 @@ module Api
       end
 
       def show
+        fresh_when(bookmark)
+        return if performed?
+
         render json: { data: BookmarkSerializer.new(bookmark).as_json }
       end
 
@@ -49,6 +46,22 @@ module Api
         head :no_content
       end
 
+      def bulk_update
+        operation = Bookmarks::BulkUpdate.new(
+          ids: bulk_update_params[:ids],
+          attributes: bulk_update_params[:attributes],
+          idempotency_key: request.headers['Idempotency-Key']
+        ).call
+
+        render json: {
+          data: {
+            operation_id: operation.id,
+            status: operation.status,
+            result: operation.result_payload
+          }
+        }
+      end
+
       private
 
       def bookmark
@@ -56,7 +69,13 @@ module Api
       end
 
       def bookmark_params
-        params.expect(bookmark: [:title, :url, :description, :folder_id, :favorite, :archived, { tag_ids: [] }])
+        params.expect(
+          bookmark: [:title, :url, :description, :folder_id, :favorite, :archived, { tag_ids: [] }]
+        )
+      end
+
+      def bulk_update_params
+        params.expect(bulk_update: [{ ids: [], attributes: %i[favorite archived folder_id] }])
       end
 
       def assign_tags(record)

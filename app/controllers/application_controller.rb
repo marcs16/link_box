@@ -5,6 +5,9 @@ class ApplicationController < ActionController::API
 
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
   rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable_entity
+  rescue_from ActionController::ParameterMissing, ArgumentError, with: :render_bad_request
+  rescue_from IdempotencyConflictError, with: :render_conflict
+  rescue_from ExternalServiceError, with: :render_external_service_error
 
   private
 
@@ -20,5 +23,23 @@ class ApplicationController < ActionController::API
         details: exception.record.errors.to_hash
       }
     }, status: :unprocessable_content
+  end
+
+  def render_bad_request(exception)
+    render json: { error: { code: 'bad_request', message: exception.message } }, status: :bad_request
+  end
+
+  def render_conflict(exception)
+    render json: { error: { code: 'idempotency_conflict', message: exception.message } }, status: :conflict
+  end
+
+  def render_external_service_error(exception)
+    render json: {
+      error: {
+        code: exception.code,
+        message: exception.message,
+        details: exception.details
+      }
+    }, status: :bad_gateway
   end
 end

@@ -4,6 +4,7 @@ source 'https://rubygems.org'
 
 ruby '3.4.13'
 
+gem 'csv', '~> 3.3'
 gem 'pagy', '~> 43.8'
 gem 'pg', '~> 1.6'
 gem 'puma', '~> 6.6'

@@ -1,0 +1,81 @@
+# frozen_string_literal: true
+
+module RickAndMorty
+  class Client
+    ENDPOINT = 'https://rickandmortyapi.com/graphql'
+    CACHE_TTL = 10.minutes
+
+    CHARACTER_SEARCH = <<~GRAPHQL
+      query Characters($page: Int, $name: String) {
+        characters(page: $page, filter: { name: $name }) {
+          info {
+            count
+            pages
+            next
+            prev
+          }
+          results {
+            id
+            name
+            status
+            species
+            type
+            gender
+            image
+            origin {
+              name
+            }
+          }
+        }
+      }
+    GRAPHQL
+
+    CHARACTER = <<~GRAPHQL
+      query Character($id: ID!) {
+        character(id: $id) {
+          id
+          name
+          status
+          species
+          type
+          gender
+          image
+          origin {
+            name
+          }
+        }
+      }
+    GRAPHQL
+
+    def initialize(graphql_client: External::GraphqlClient.new(endpoint: ENDPOINT), cache: Rails.cache)
+      @graphql_client = graphql_client
+      @cache = cache
+    end
+
+    def characters(name: nil, page: 1)
+      cache.fetch(cache_key('characters', page, name), expires_in: CACHE_TTL) do
+        graphql_client.execute(
+          query: CHARACTER_SEARCH,
+          variables: { page: page.to_i, name: name.presence }
+        ).fetch('characters')
+      end
+    end
+
+    def character(id)
+      cache.fetch(cache_key('character', id), expires_in: CACHE_TTL) do
+        result = graphql_client.execute(query: CHARACTER, variables: { id: id.to_s }).fetch('character')
+        raise ActiveRecord::RecordNotFound, 'Character not found' if result.nil?
+
+        result
+      end
+    end
+
+    private
+
+    attr_reader :graphql_client, :cache
+
+    def cache_key(*parts)
+      ['rick_and_morty', *parts.map { |part| part.to_s.downcase.strip }].join(':')
+    end
+  end
+end
