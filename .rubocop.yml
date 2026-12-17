@@ -1,4 +1,4 @@
-require:
+plugins:
   - rubocop-rails
 
 AllCops:
@@ -7,3 +7,12 @@ AllCops:
 
 Rails:
   Enabled: true
+
+Style/Documentation:
+  Enabled: false
+
+Metrics/MethodLength:
+  Max: 20
+
+Metrics/AbcSize:
+  Max: 25
