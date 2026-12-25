@@ -1,0 +1,663 @@
+---
+openapi: 3.0.1
+info:
+  title: Link Box API
+  version: v1
+servers:
+- url: http://localhost:3000
+  description: Local development
+components:
+  schemas:
+    bookmark:
+      type: object
+      required:
+      - id
+      - title
+      - url
+      - favorite
+      - archived
+      - tags
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        url:
+          type: string
+        description:
+          type: string
+          nullable: true
+        favorite:
+          type: boolean
+        archived:
+          type: boolean
+        folder:
+          type: object
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: object
+        created_at:
+          type: string
+        updated_at:
+          type: string
+    bookmark_response:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          "$ref": "#/components/schemas/bookmark"
+    bookmarks_response:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/bookmark"
+        meta:
+          type: object
+          required:
+          - page
+          - pages
+          - count
+          properties:
+            page:
+              type: integer
+            pages:
+              type: integer
+            count:
+              type: integer
+    named_record:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    named_response:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          "$ref": "#/components/schemas/named_record"
+    named_collection:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/named_record"
+    export_response:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - id
+          - format
+          - status
+          properties:
+            id:
+              type: integer
+            format:
+              type: string
+            status:
+              type: string
+            content:
+              type: string
+              nullable: true
+            error:
+              type: string
+              nullable: true
+    bulk_response:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - operation_id
+          - status
+          - result
+          properties:
+            operation_id:
+              type: integer
+            status:
+              type: string
+            result:
+              type: object
+              properties:
+                updated_count:
+                  type: integer
+                bookmark_ids:
+                  type: array
+                  items:
+                    type: integer
+    characters_response:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+        meta:
+          type: object
+    error_response:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+paths:
+  "/api/v1/bookmarks":
+    get:
+      summary: List and search bookmarks
+      tags:
+      - Bookmarks
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Search text
+      - name: folder_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: tag
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: favorite
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: archived
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: paginated bookmarks
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmarks_response"
+    post:
+      summary: Create a bookmark
+      tags:
+      - Bookmarks
+      parameters: []
+      responses:
+        '201':
+          description: bookmark created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmark_response"
+        '422':
+          description: invalid bookmark
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error_response"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - bookmark
+              properties:
+                bookmark:
+                  type: object
+                  required:
+                  - title
+                  - url
+                  properties:
+                    title:
+                      type: string
+                      example: Rails Guides
+                    url:
+                      type: string
+                      example: https://guides.rubyonrails.org
+                    description:
+                      type: string
+                    folder_id:
+                      type: integer
+                    tag_ids:
+                      type: array
+                      items:
+                        type: integer
+                    favorite:
+                      type: boolean
+                    archived:
+                      type: boolean
+        required: true
+  "/api/v1/bookmarks/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Show a bookmark
+      tags:
+      - Bookmarks
+      responses:
+        '200':
+          description: bookmark found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmark_response"
+        '404':
+          description: bookmark not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error_response"
+    patch:
+      summary: Update a bookmark
+      tags:
+      - Bookmarks
+      parameters: []
+      responses:
+        '200':
+          description: bookmark updated
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmark_response"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bookmark:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                    url:
+                      type: string
+                    favorite:
+                      type: boolean
+                    archived:
+                      type: boolean
+                    folder_id:
+                      type: integer
+                      nullable: true
+                    tag_ids:
+                      type: array
+                      items:
+                        type: integer
+        required: true
+    delete:
+      summary: Delete a bookmark
+      tags:
+      - Bookmarks
+      responses:
+        '204':
+          description: bookmark deleted
+  "/api/v1/bookmarks/bulk_update":
+    patch:
+      summary: Update bookmarks with an idempotency key
+      tags:
+      - Bookmarks
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: bulk operation completed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bulk_response"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - bulk_update
+              properties:
+                bulk_update:
+                  type: object
+                  properties:
+                    ids:
+                      type: array
+                      items:
+                        type: integer
+                      example:
+                      - 1
+                      - 2
+                    attributes:
+                      type: object
+                      properties:
+                        favorite:
+                          type: boolean
+                        archived:
+                          type: boolean
+                        folder_id:
+                          type: integer
+        required: true
+  "/api/v1/exports":
+    post:
+      summary: Request a bookmark export
+      tags:
+      - Exports
+      parameters: []
+      responses:
+        '202':
+          description: export queued
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/export_response"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - export
+              properties:
+                export:
+                  type: object
+                  required:
+                  - format
+                  properties:
+                    format:
+                      type: string
+                      enum:
+                      - json
+                      - csv
+                      example: json
+                    filters:
+                      type: object
+                      properties:
+                        q:
+                          type: string
+                        folder_id:
+                          type: integer
+                        tag:
+                          type: string
+                        favorite:
+                          type: boolean
+                        archived:
+                          type: boolean
+        required: true
+  "/api/v1/exports/{id}":
+    get:
+      summary: Show export status
+      tags:
+      - Exports
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: export status
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/export_response"
+  "/api/v1/external/characters":
+    get:
+      summary: Search fictional characters
+      tags:
+      - External discovery
+      parameters:
+      - name: name
+        in: query
+        required: false
+        schema:
+          type: string
+          example: Rick
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          example: 1
+      responses:
+        '200':
+          description: characters returned
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/characters_response"
+  "/api/v1/external/characters/{id}/import":
+    post:
+      summary: Import a character as a bookmark
+      tags:
+      - External discovery
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: folder_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '201':
+          description: character imported
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmark_response"
+  "/api/v1/folders":
+    get:
+      summary: List folders
+      tags:
+      - Folders
+      responses:
+        '200':
+          description: folders listed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_collection"
+    post:
+      summary: Create a folder
+      tags:
+      - Folders
+      parameters: []
+      responses:
+        '201':
+          description: folder created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_response"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - folder
+              properties:
+                folder:
+                  type: object
+                  required:
+                  - name
+                  properties:
+                    name:
+                      type: string
+                      example: Ruby
+        required: true
+  "/api/v1/folders/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Update a folder
+      tags:
+      - Folders
+      parameters: []
+      responses:
+        '200':
+          description: folder updated
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_response"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                folder:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      example: Rails
+        required: true
+    delete:
+      summary: Delete a folder
+      tags:
+      - Folders
+      responses:
+        '204':
+          description: folder deleted
+  "/api/v1/tags":
+    get:
+      summary: List tags
+      tags:
+      - Tags
+      responses:
+        '200':
+          description: tags listed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_collection"
+    post:
+      summary: Create a tag
+      tags:
+      - Tags
+      parameters: []
+      responses:
+        '201':
+          description: tag created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_response"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tag
+              properties:
+                tag:
+                  type: object
+                  required:
+                  - name
+                  properties:
+                    name:
+                      type: string
+                      example: Ruby
+        required: true
+  "/api/v1/tags/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Update a tag
+      tags:
+      - Tags
+      parameters: []
+      responses:
+        '200':
+          description: tag updated
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_response"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tag:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      example: Rails
+        required: true
+    delete:
+      summary: Delete a tag
+      tags:
+      - Tags
+      responses:
+        '204':
+          description: tag deleted
