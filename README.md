@@ -175,6 +175,17 @@ RickAndMorty::CharacterImporter
 
 External requests have explicit connection/read timeouts, normalize upstream errors, and cache repeated searches.
 
+## Interactive API documentation
+
+Start the application and open [Swagger UI](http://localhost:3000/api-docs).
+The OpenAPI document is generated from request specs:
+
+```bash
+RAILS_ENV=test bundle exec rake rswag:specs:swaggerize
+```
+
+The Swagger UI sends requests to the local Rails server. External character endpoints also require access to the public Rick and Morty API.
+
 ## Structure
 
 The application keeps HTTP, querying, integration, and workflow concerns separated.
@@ -228,7 +239,6 @@ The current API covers the core bookmark workflows, bulk updates, exports, cachi
 - make imports retry-safe and idempotent
 - add retry/backoff behavior for transient GraphQL failures
 - add a circuit breaker around the external API
-- document the public API with OpenAPI
 - add structured request and job logging with correlation IDs
 - expose operational metrics for imports, exports, cache hits, and external requests
 - add scheduled cleanup for completed exports
