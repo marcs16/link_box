@@ -15,6 +15,7 @@ RSpec.describe 'Bookmarks documentation', type: :request, openapi_spec: 'v1/swag
       parameter name: :page, in: :query, required: false, schema: { type: :integer }
       parameter name: :per_page, in: :query, required: false, schema: { type: :integer }
       response '200', 'paginated bookmarks' do
+        schema '$ref' => '#/components/schemas/bookmarks_response'
         before { create(:bookmark, title: 'Rails Guides') }
         run_test! do |response|
           expect(response.parsed_body.fetch('data').first.fetch('title')).to eq('Rails Guides')
@@ -40,12 +41,14 @@ RSpec.describe 'Bookmarks documentation', type: :request, openapi_spec: 'v1/swag
         }
       }
       response '201', 'bookmark created' do
+        schema '$ref' => '#/components/schemas/bookmark_response'
         let(:payload) { { bookmark: { title: 'Rails Guides', url: 'https://guides.rubyonrails.org' } } }
         run_test! do |response|
           expect(response.parsed_body.dig('data', 'title')).to eq('Rails Guides')
         end
       end
       response '422', 'invalid bookmark' do
+        schema '$ref' => '#/components/schemas/error_response'
         let(:payload) { { bookmark: { title: 'Rails Guides', url: 'invalid' } } }
         run_test! do |response|
           expect(response.parsed_body.dig('error', 'code')).to eq('validation_failed')
@@ -61,6 +64,7 @@ RSpec.describe 'Bookmarks documentation', type: :request, openapi_spec: 'v1/swag
       tags 'Bookmarks'
       produces 'application/json'
       response '200', 'bookmark found' do
+        schema '$ref' => '#/components/schemas/bookmark_response'
         let(:bookmark) { create(:bookmark) }
         let(:id) { bookmark.id }
         run_test! do |response|
@@ -68,6 +72,7 @@ RSpec.describe 'Bookmarks documentation', type: :request, openapi_spec: 'v1/swag
         end
       end
       response '404', 'bookmark not found' do
+        schema '$ref' => '#/components/schemas/error_response'
         let(:id) { 0 }
         run_test!
       end
@@ -88,6 +93,7 @@ RSpec.describe 'Bookmarks documentation', type: :request, openapi_spec: 'v1/swag
         }
       }
       response '200', 'bookmark updated' do
+        schema '$ref' => '#/components/schemas/bookmark_response'
         let(:id) { create(:bookmark).id }
         let(:payload) { { bookmark: { favorite: true } } }
         run_test! do |response|

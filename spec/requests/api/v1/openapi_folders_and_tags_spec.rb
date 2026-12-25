@@ -3,12 +3,12 @@
 require 'swagger_helper'
 
 RSpec.describe 'Folders and tags documentation', type: :request, openapi_spec: 'v1/swagger.yaml' do
-
   path '/api/v1/folders' do
     get 'List folders' do
       tags 'Folders'
       produces 'application/json'
       response '200', 'folders listed' do
+        schema '$ref' => '#/components/schemas/named_collection'
         before { create(:folder, name: 'Ruby') }
         run_test! do |response|
           expect(response.parsed_body.fetch('data').first.fetch('name')).to eq('Ruby')
@@ -26,6 +26,7 @@ RSpec.describe 'Folders and tags documentation', type: :request, openapi_spec: '
         }
       }
       response '201', 'folder created' do
+        schema '$ref' => '#/components/schemas/named_response'
         let(:payload) { { folder: { name: 'Ruby' } } }
         run_test! do |response|
           expect(response.parsed_body.dig('data', 'name')).to eq('Ruby')
@@ -47,6 +48,7 @@ RSpec.describe 'Folders and tags documentation', type: :request, openapi_spec: '
         }
       }
       response '200', 'folder updated' do
+        schema '$ref' => '#/components/schemas/named_response'
         let(:id) { create(:folder).id }
         let(:payload) { { folder: { name: 'Rails' } } }
         run_test! do |response|
@@ -69,6 +71,7 @@ RSpec.describe 'Folders and tags documentation', type: :request, openapi_spec: '
       tags 'Tags'
       produces 'application/json'
       response '200', 'tags listed' do
+        schema '$ref' => '#/components/schemas/named_collection'
         before { create(:tag, name: 'Ruby') }
         run_test! do |response|
           expect(response.parsed_body.fetch('data').first.fetch('name')).to eq('Ruby')
@@ -86,6 +89,7 @@ RSpec.describe 'Folders and tags documentation', type: :request, openapi_spec: '
         }
       }
       response '201', 'tag created' do
+        schema '$ref' => '#/components/schemas/named_response'
         let(:payload) { { tag: { name: 'Ruby' } } }
         run_test! do |response|
           expect(response.parsed_body.dig('data', 'name')).to eq('Ruby')
@@ -107,6 +111,7 @@ RSpec.describe 'Folders and tags documentation', type: :request, openapi_spec: '
         }
       }
       response '200', 'tag updated' do
+        schema '$ref' => '#/components/schemas/named_response'
         let(:id) { create(:tag).id }
         let(:payload) { { tag: { name: 'Rails' } } }
         run_test! do |response|
