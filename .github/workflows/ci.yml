@@ -41,8 +41,8 @@ jobs:
         run: bin/rails db:prepare
       - name: Generate OpenAPI documentation
         run: bundle exec rake rswag:specs:swaggerize
-      - name: Print generated OpenAPI
-        run: cat swagger/v1/swagger.yaml
+      - name: Check generated OpenAPI is up to date
+        run: git diff --exit-code -- swagger/v1/swagger.yaml
       - name: RSpec
         run: bundle exec rspec
       - name: RuboCop

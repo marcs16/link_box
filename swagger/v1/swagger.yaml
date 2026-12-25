@@ -6,6 +6,174 @@ info:
 servers:
 - url: http://localhost:3000
   description: Local development
+components:
+  schemas:
+    bookmark:
+      type: object
+      required:
+      - id
+      - title
+      - url
+      - favorite
+      - archived
+      - tags
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        url:
+          type: string
+        description:
+          type: string
+          nullable: true
+        favorite:
+          type: boolean
+        archived:
+          type: boolean
+        folder:
+          type: object
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: object
+        created_at:
+          type: string
+        updated_at:
+          type: string
+    bookmark_response:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          "$ref": "#/components/schemas/bookmark"
+    bookmarks_response:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/bookmark"
+        meta:
+          type: object
+          required:
+          - page
+          - pages
+          - count
+          properties:
+            page:
+              type: integer
+            pages:
+              type: integer
+            count:
+              type: integer
+    named_record:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    named_response:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          "$ref": "#/components/schemas/named_record"
+    named_collection:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/named_record"
+    export_response:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - id
+          - format
+          - status
+          properties:
+            id:
+              type: integer
+            format:
+              type: string
+            status:
+              type: string
+            content:
+              type: string
+              nullable: true
+            error:
+              type: string
+              nullable: true
+    bulk_response:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - operation_id
+          - status
+          - result
+          properties:
+            operation_id:
+              type: integer
+            status:
+              type: string
+            result:
+              type: object
+              properties:
+                updated_count:
+                  type: integer
+                bookmark_ids:
+                  type: array
+                  items:
+                    type: integer
+    characters_response:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+        meta:
+          type: object
+    error_response:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
 paths:
   "/api/v1/bookmarks":
     get:
@@ -52,6 +220,10 @@ paths:
       responses:
         '200':
           description: paginated bookmarks
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmarks_response"
     post:
       summary: Create a bookmark
       tags:
@@ -60,8 +232,16 @@ paths:
       responses:
         '201':
           description: bookmark created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmark_response"
         '422':
           description: invalid bookmark
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error_response"
       requestBody:
         content:
           application/json:
@@ -109,8 +289,16 @@ paths:
       responses:
         '200':
           description: bookmark found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmark_response"
         '404':
           description: bookmark not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error_response"
     patch:
       summary: Update a bookmark
       tags:
@@ -119,6 +307,10 @@ paths:
       responses:
         '200':
           description: bookmark updated
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmark_response"
       requestBody:
         content:
           application/json:
@@ -165,6 +357,10 @@ paths:
       responses:
         '200':
           description: bulk operation completed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bulk_response"
       requestBody:
         content:
           application/json:
@@ -202,6 +398,10 @@ paths:
       responses:
         '202':
           description: export queued
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/export_response"
       requestBody:
         content:
           application/json:
@@ -249,6 +449,10 @@ paths:
       responses:
         '200':
           description: export status
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/export_response"
   "/api/v1/external/characters":
     get:
       summary: Search fictional characters
@@ -270,6 +474,10 @@ paths:
       responses:
         '200':
           description: characters returned
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/characters_response"
   "/api/v1/external/characters/{id}/import":
     post:
       summary: Import a character as a bookmark
@@ -289,6 +497,10 @@ paths:
       responses:
         '201':
           description: character imported
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/bookmark_response"
   "/api/v1/folders":
     get:
       summary: List folders
@@ -297,6 +509,10 @@ paths:
       responses:
         '200':
           description: folders listed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_collection"
     post:
       summary: Create a folder
       tags:
@@ -305,6 +521,10 @@ paths:
       responses:
         '201':
           description: folder created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_response"
       requestBody:
         content:
           application/json:
@@ -337,6 +557,10 @@ paths:
       responses:
         '200':
           description: folder updated
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_response"
       requestBody:
         content:
           application/json:
@@ -365,6 +589,10 @@ paths:
       responses:
         '200':
           description: tags listed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_collection"
     post:
       summary: Create a tag
       tags:
@@ -373,6 +601,10 @@ paths:
       responses:
         '201':
           description: tag created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_response"
       requestBody:
         content:
           application/json:
@@ -405,6 +637,10 @@ paths:
       responses:
         '200':
           description: tag updated
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/named_response"
       requestBody:
         content:
           application/json:
