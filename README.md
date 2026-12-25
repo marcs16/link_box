@@ -2,6 +2,34 @@
 
 Link Box is a Rails API for saving, organizing, tagging, searching, and moving useful links through a structured collection.
 
+## Try the API
+
+After completing [setup](#setup), create an example bookmark:
+
+```bash
+curl -i -X POST http://localhost:3000/api/v1/bookmarks \
+  -H 'Content-Type: application/json' \
+  -d '{"bookmark":{"title":"Rails Guides","url":"https://guides.rubyonrails.org"}}'
+```
+
+A successful request returns **201 Created**. The response contains a `data` object; for example, these fields appear alongside the ID, timestamps and other bookmark properties:
+
+```json
+{"data":{"title":"Rails Guides","url":"https://guides.rubyonrails.org","favorite":false,"archived":false}}
+```
+
+Search the collection:
+
+```bash
+curl 'http://localhost:3000/api/v1/bookmarks?q=Rails'
+```
+
+The response contains matching bookmarks in `data` and pagination information in `meta`. These examples use a local server and sample data.
+
+### Design decision
+
+Exports run through Active Job and expose a persisted status so clients can request an export and check its progress separately. The current async adapter is suited to local use; the [roadmap](#roadmap) tracks moving processing to Sidekiq and Redis. GraphQL is used to consume an external API, not to expose Link Box as a GraphQL server.
+
 ## Features
 
 - Versioned REST API under `/api/v1`
