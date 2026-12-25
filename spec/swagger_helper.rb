@@ -54,6 +54,21 @@ RSpec.configure do |config|
               content: { type: :string, nullable: true }, error: { type: :string, nullable: true }
             } } }
           },
+          bulk_response: {
+            type: :object, required: ['data'], properties: {
+              data: { type: :object, required: %w[operation_id status result], properties: {
+                operation_id: { type: :integer }, status: { type: :string },
+                result: { type: :object, properties: {
+                  updated_count: { type: :integer }, bookmark_ids: { type: :array, items: { type: :integer } }
+                } }
+              } }
+            }
+          },
+          characters_response: {
+            type: :object, required: %w[data meta], properties: {
+              data: { type: :array, items: { type: :object } }, meta: { type: :object }
+            }
+          },
           error_response: {
             type: :object, required: ['error'], properties: {
               error: { type: :object, required: %w[code message], properties: {

@@ -10,6 +10,7 @@ RSpec.describe 'External characters documentation', type: :request, openapi_spec
       parameter name: :name, in: :query, required: false, schema: { type: :string, example: 'Rick' }
       parameter name: :page, in: :query, required: false, schema: { type: :integer, example: 1 }
       response '200', 'characters returned' do
+        schema '$ref' => '#/components/schemas/characters_response'
         let(:name) { 'Rick' }
         let(:page) { 1 }
         before do
@@ -34,6 +35,7 @@ RSpec.describe 'External characters documentation', type: :request, openapi_spec
       parameter name: :id, in: :path, required: true, schema: { type: :integer }
       parameter name: :folder_id, in: :query, required: false, schema: { type: :integer }
       response '201', 'character imported' do
+        schema '$ref' => '#/components/schemas/bookmark_response'
         let(:id) { 1 }
         before do
           importer = instance_double(RickAndMorty::CharacterImporter)

@@ -128,6 +128,7 @@ RSpec.describe 'Bookmarks documentation', type: :request, openapi_spec: 'v1/swag
         }
       }
       response '200', 'bulk operation completed' do
+        schema '$ref' => '#/components/schemas/bulk_response'
         let(:'Idempotency-Key') { 'swagger-example' }
         let(:bookmark) { create(:bookmark) }
         let(:payload) { { bulk_update: { ids: [bookmark.id], attributes: { favorite: true } } } }
