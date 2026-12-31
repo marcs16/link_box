@@ -1,0 +1,30 @@
+name: Build offline gem bundle
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - 'script/package_offline.sh'
+      - '.github/workflows/offline-bundle.yml'
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4.13'
+      - name: Build source and gem cache archive
+        run: bash script/package_offline.sh "$RUNNER_TEMP/link-box-offline.zip"
+      - name: Upload archive and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: link-box-source-and-gems
+          path: |
+            ${{ runner.temp }}/link-box-offline.zip
+            ${{ runner.temp }}/link-box-offline.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
