@@ -24,6 +24,7 @@ git -C "$root" archive HEAD | tar -x -C "$stage"
   BUNDLE_IGNORE_CONFIG=1 bundle _2.6.9_ cache --all --all-platforms
   git -C "$root" show HEAD:Gemfile.lock > original.lock
   if ! cmp -s Gemfile.lock original.lock; then
+    diff -u original.lock Gemfile.lock || true
     echo 'Bundler changed Gemfile.lock. Resolve and commit it before packaging.' >&2
     exit 1
   fi
