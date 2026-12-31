@@ -3,11 +3,6 @@ name: Build offline gem bundle
 on:
   workflow_dispatch:
   pull_request:
-    paths:
-      - 'Gemfile'
-      - 'Gemfile.lock'
-      - 'script/package_offline.sh'
-      - '.github/workflows/offline-bundle.yml'
 
 jobs:
   package:

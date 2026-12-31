@@ -25,6 +25,22 @@ if !Rails.env.test? || ENV['LINK_BOX_RUN_SEEDS'] == '1'
       tags: [], favorite: false, archived: false }
   ]
 
+  # Two records for every folder/favorite/archive combination, with distinct tag sets.
+  [nil, *folders.keys].each_with_index do |folder_name, folder_index|
+    [false, true].each do |favorite|
+      [false, true].each do |archived|
+        2.times do |variant|
+          key = [folder_index, favorite ? 1 : 0, archived ? 1 : 0, variant].join('-')
+          records << {
+            title: "Filter example #{key}", url: "https://example.test/filter-#{key}",
+            folder: folder_name, tags: variant.zero? ? %w[rails apis] : %w[graphql testing],
+            favorite:, archived:
+          }
+        end
+      end
+    end
+  end
+
   Bookmark.transaction do
     records.each do |record|
       next if Bookmark.exists?(url: record.fetch(:url))

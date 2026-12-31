@@ -76,7 +76,7 @@ bin/rails server
 
 ## Local demonstration data and offline discovery
 
-Load synthetic sample bookmarks, folders and tags in development:
+Load 38 synthetic sample bookmarks across three folders and unfiled records, with multiple tags and combinations of favorite and archived states:
 
 ```bash
 bin/rails db:seed

@@ -18,11 +18,16 @@ RSpec.describe 'Offline character discovery', type: :request do
   end
 
   it 'imports a local sample character as a bookmark' do
-    post '/api/v1/external/characters/1001/import'
+    folder = create(:folder, name: 'Discovery')
+    post '/api/v1/external/characters/1001/import', params: { folder_id: folder.id }
 
     expect(response).to have_http_status(:created)
     expect(response.parsed_body.dig('data', 'title')).to eq('Nova Vale')
     expect(response.parsed_body.dig('data', 'description')).to include('Harbor Station')
+    expect(response.parsed_body.dig('data', 'folder', 'id')).to eq(folder.id)
+
+    get '/api/v1/bookmarks', params: { q: 'Nova', folder_id: folder.id }
+    expect(response.parsed_body.fetch('data').pluck('title')).to eq(['Nova Vale'])
   end
 
   it 'returns not found for an unknown character' do

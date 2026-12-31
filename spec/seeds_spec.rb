@@ -13,6 +13,7 @@ RSpec.describe 'Demo seeds', type: :model do
     bookmark = Bookmark.find_by!(url: 'https://example.test/rails-api')
     bookmark.update!(title: 'Custom title')
     counts = [Bookmark.count, Folder.count, Tag.count, BookmarkTag.count]
+    expect(counts).to eq([38, 3, 4, 72])
 
     load Rails.root.join('db/seeds.rb')
 

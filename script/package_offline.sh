@@ -13,6 +13,11 @@ if ! git -C "$root" diff --quiet || ! git -C "$root" diff --cached --quiet; then
   exit 1
 fi
 
+if [ -e "$output" ] || [ -e "$output.sha256" ]; then
+  echo 'Output or checksum already exists; choose a new path.' >&2
+  exit 1
+fi
+
 command -v zip >/dev/null
 command -v sha256sum >/dev/null
 bundle _2.6.9_ --version
@@ -29,7 +34,6 @@ git -C "$root" archive HEAD | tar -x -C "$stage"
     exit 1
   fi
   rm original.lock
-  rm -f "$output"
   zip -qr "$output" .
 )
 (cd "$(dirname "$output")" && sha256sum "$(basename "$output")" > "$(basename "$output").sha256")
