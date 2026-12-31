@@ -31,6 +31,6 @@ git -C "$root" archive HEAD | tar -x -C "$stage"
   rm -f "$output"
   zip -qr "$output" .
 )
-sha256sum "$output" > "$output.sha256"
+(cd "$(dirname "$output")" && sha256sum "$(basename "$output")" > "$(basename "$output").sha256")
 echo "Created $output and $output.sha256"
 echo 'The archive contains gem caches, not Ruby or OS libraries; validate on target Linux.'
