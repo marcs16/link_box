@@ -19,6 +19,15 @@ jobs:
           ruby-version: '3.4.13'
       - name: Build source and gem cache archive
         run: bash script/package_offline.sh "$RUNNER_TEMP/link-box-offline.zip"
+      - name: Verify checksum and install gems without network lookup
+        run: |
+          cd "$RUNNER_TEMP"
+          sha256sum -c link-box-offline.zip.sha256
+          mkdir offline-check
+          unzip -q link-box-offline.zip -d offline-check
+          cd offline-check
+          BUNDLE_IGNORE_CONFIG=1 BUNDLE_FROZEN=true BUNDLE_PATH="$RUNNER_TEMP/offline-gems" bundle _2.6.9_ install --local
+          BUNDLE_IGNORE_CONFIG=1 BUNDLE_FROZEN=true BUNDLE_PATH="$RUNNER_TEMP/offline-gems" bundle _2.6.9_ check
       - name: Upload archive and checksum
         uses: actions/upload-artifact@v4
         with:
