@@ -77,7 +77,7 @@ module RickAndMorty
     def default_graphql_client
       return External::GraphqlClient.new(endpoint: ENDPOINT) unless ENV['LINK_BOX_OFFLINE_GRAPHQL'] == '1'
 
-      raise 'Offline GraphQL is restricted to development and test' unless Rails.env.development? || Rails.env.test?
+      raise 'Offline GraphQL is restricted to development and test' unless Rails.env.local?
 
       External::OfflineGraphqlClient.new
     end
