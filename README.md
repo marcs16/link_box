@@ -191,6 +191,13 @@ GET  /api/v1/external/characters?name=Rick&page=1
 POST /api/v1/external/characters/:id/import
 ```
 
+Imported characters receive the default tags `kind:character` and
+`source:rick-and-morty`; a folder may be supplied separately. These tag names
+are Link Box conventions inspired by existing metadata practices, not
+standard vocabulary terms. Imports currently create a new bookmark each time;
+deduplication and synchronization are future work. See
+[resource contracts and import policies](docs/resource-contracts.md).
+
 The integration is isolated behind:
 
 ```text

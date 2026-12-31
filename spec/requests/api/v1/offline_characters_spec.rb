@@ -25,8 +25,9 @@ RSpec.describe 'Offline character discovery', type: :request do
     expect(response.parsed_body.dig('data', 'title')).to eq('Nova Vale')
     expect(response.parsed_body.dig('data', 'description')).to include('Harbor Station')
     expect(response.parsed_body.dig('data', 'folder', 'id')).to eq(folder.id)
+    expect(response.parsed_body.dig('data', 'tags').pluck('name')).to include('kind:character', 'source:rick-and-morty')
 
-    get '/api/v1/bookmarks', params: { q: 'Nova', folder_id: folder.id }
+    get '/api/v1/bookmarks', params: { q: 'Nova', folder_id: folder.id, tag: 'kind:character' }
     expect(response.parsed_body.fetch('data').pluck('title')).to eq(['Nova Vale'])
   end
 
