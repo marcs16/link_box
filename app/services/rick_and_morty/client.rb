@@ -83,7 +83,8 @@ module RickAndMorty
     end
 
     def cache_key(*parts)
-      ['rick_and_morty', *parts.map { |part| part.to_s.downcase.strip }].join(':')
+      source = graphql_client.is_a?(External::OfflineGraphqlClient) ? 'offline' : 'remote'
+      ['rick_and_morty', source, *parts.map { |part| part.to_s.downcase.strip }].join(':')
     end
   end
 end

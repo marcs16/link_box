@@ -7,6 +7,7 @@ RSpec.describe 'Offline character discovery', type: :request do
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with('LINK_BOX_OFFLINE_GRAPHQL').and_return('1')
     Rails.cache.clear
+    expect(HTTParty).not_to receive(:post)
   end
 
   it 'filters local sample characters without an external request' do

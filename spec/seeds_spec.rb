@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Demo seeds' do
+RSpec.describe 'Demo seeds', type: :model do
   it 'can be loaded twice without duplicates or replacing existing data' do
     load Rails.root.join('db/seeds.rb')
     bookmark = Bookmark.find_by!(url: 'https://example.test/rails-api')
