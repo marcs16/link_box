@@ -1,0 +1,86 @@
+name: Portable offline package
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4.13'
+      - name: Build package
+        run: bash script/build_portable_offline.sh "$RUNNER_TEMP/link-box-dual-arch.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: link-box-dual-arch
+          path: |
+            ${{ runner.temp }}/link-box-dual-arch.zip
+            ${{ runner.temp }}/link-box-dual-arch.zip.sha256
+          compression-level: 0
+          retention-days: 7
+
+  verify:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bookmarks_manager_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      RAILS_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME_TEST: bookmarks_manager_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: link-box-dual-arch
+          path: ${{ runner.temp }}/package
+      - name: Verify and extract package
+        run: |
+          cd "$RUNNER_TEMP/package"
+          sha256sum -c link-box-dual-arch.zip.sha256
+          mkdir unpacked
+          unzip -q link-box-dual-arch.zip -d unpacked
+      - name: Install from local caches and test
+        run: |
+          cd "$RUNNER_TEMP/package/unpacked"
+          export HOME="$RUNNER_TEMP/isolated-home"
+          mkdir -p "$HOME"
+          bash install.sh
+          source ./activate.sh
+          cd app
+          ruby --version
+          bundle _2.6.9_ check
+          bundle exec rails db:prepare
+          bundle exec rspec
+          bundle exec rubocop
+          bundle exec brakeman --no-pager
+          BUNDLE_GEMFILE="$PWD/../planned/Gemfile" BUNDLE_PATH="$PWD/../.runtime/bundle-planned" bundle exec ruby -e 'require "sidekiq"; require "redis"; abort "Redis unavailable" unless Redis.new.ping == "PONG"; puts "Sidekiq #{Sidekiq::VERSION}; Redis #{Redis::VERSION}"'
