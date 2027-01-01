@@ -47,8 +47,8 @@ module RickAndMorty
       }
     GRAPHQL
 
-    def initialize(graphql_client: External::GraphqlClient.new(endpoint: ENDPOINT), cache: Rails.cache)
-      @graphql_client = graphql_client
+    def initialize(graphql_client: nil, cache: Rails.cache)
+      @graphql_client = graphql_client || default_graphql_client
       @cache = cache
     end
 
@@ -74,8 +74,17 @@ module RickAndMorty
 
     attr_reader :graphql_client, :cache
 
+    def default_graphql_client
+      return External::GraphqlClient.new(endpoint: ENDPOINT) unless ENV['LINK_BOX_OFFLINE_GRAPHQL'] == '1'
+
+      raise 'Offline GraphQL is restricted to development and test' unless Rails.env.local?
+
+      External::OfflineGraphqlClient.new
+    end
+
     def cache_key(*parts)
-      ['rick_and_morty', *parts.map { |part| part.to_s.downcase.strip }].join(':')
+      source = graphql_client.is_a?(External::OfflineGraphqlClient) ? 'offline' : 'remote'
+      ['rick_and_morty', source, *parts.map { |part| part.to_s.downcase.strip }].join(':')
     end
   end
 end

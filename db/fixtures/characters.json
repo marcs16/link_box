@@ -1,0 +1,38 @@
+[
+  {
+    "id": "1001",
+    "name": "Nova Vale",
+    "status": "Alive",
+    "species": "Human",
+    "type": "Explorer",
+    "gender": "Unknown",
+    "image": "https://example.test/images/nova.png",
+    "origin": {
+      "name": "Harbor Station"
+    }
+  },
+  {
+    "id": "1002",
+    "name": "Milo Orion",
+    "status": "Alive",
+    "species": "Robot",
+    "type": "Archivist",
+    "gender": "Unknown",
+    "image": "https://example.test/images/milo.png",
+    "origin": {
+      "name": "Atlas Library"
+    }
+  },
+  {
+    "id": "1003",
+    "name": "Lyra Vale",
+    "status": "Unknown",
+    "species": "Alien",
+    "type": "Researcher",
+    "gender": "Unknown",
+    "image": "https://example.test/images/lyra.png",
+    "origin": {
+      "name": "Harbor Station"
+    }
+  }
+]

@@ -74,6 +74,32 @@ bin/rails db:prepare
 bin/rails server
 ```
 
+## Local demonstration data and offline discovery
+
+Load 38 synthetic sample bookmarks across three folders and unfiled records, with multiple tags and combinations of favorite and archived states:
+
+```bash
+bin/rails db:seed
+```
+
+The seed is repeatable and leaves an existing bookmark with a matching URL unchanged.
+It is disabled in production. Sample URLs are placeholders, not live resources.
+
+To use local sample characters for the existing discovery and import workflows:
+
+```bash
+LINK_BOX_OFFLINE_GRAPHQL=1 bin/rails server
+curl 'http://localhost:3000/api/v1/external/characters?name=Vale&page=1'
+curl -X POST http://localhost:3000/api/v1/external/characters/1001/import
+```
+
+This mode is available only in development and test. It simulates the two queries used
+by the application from `db/fixtures/characters.json`; it is not a GraphQL server
+and does not validate arbitrary GraphQL queries or exercise HTTP. Imported bookmark URLs
+retain the real integration's URL format and may not resolve for sample IDs.
+For HTTP behavior, see the GraphQL client specs. Running Rails offline also requires
+a compatible Ruby runtime and all gems to be prepared separately.
+
 ## API
 
 ### Bookmarks
@@ -164,6 +190,13 @@ Link Box can search a public fictional dataset through the Rick and Morty GraphQ
 GET  /api/v1/external/characters?name=Rick&page=1
 POST /api/v1/external/characters/:id/import
 ```
+
+Imported characters receive the default tags `kind:character` and
+`source:rick-and-morty`; a folder may be supplied separately. These tag names
+are Link Box conventions inspired by existing metadata practices, not
+standard vocabulary terms. Imports currently create a new bookmark each time;
+deduplication and synchronization are future work. See
+[resource contracts and import policies](docs/resource-contracts.md).
 
 The integration is isolated behind:
 
